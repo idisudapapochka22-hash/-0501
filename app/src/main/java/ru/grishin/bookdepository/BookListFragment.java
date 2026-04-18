@@ -65,34 +65,35 @@ public class BookListFragment extends Fragment {
 
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
-        int id = item.getItemId();
+        int itemId = item.getItemId();
 
-        if (id == R.id.menu_item_new_book) {
+        if (itemId == R.id.menu_item_new_book) {
             Book book = new Book();
             BookLab.get(getActivity()).addBook(book);
             Intent intent = BookPagerActivity.newIntent(getActivity(), book.getId());
             startActivity(intent);
             return true;
-        }
-        else if (id == R.id.menu_item_show_subtitle) {
+        } else if (itemId == R.id.menu_item_show_subtitle) {
             mSubtitleVisible = !mSubtitleVisible;
             getActivity().invalidateOptionsMenu();
             updateSubtitle();
             return true;
-        }
-        else {
+        } else {
             return super.onOptionsItemSelected(item);
         }
     }
 
     private void updateSubtitle() {
+        AppCompatActivity activity = (AppCompatActivity) getActivity();
+        if (activity == null || activity.getSupportActionBar() == null) {
+            return;
+        }
         BookLab bookLab = BookLab.get(getActivity());
         int bookCount = bookLab.getBooks().size();
         String subtitle = getString(R.string.subtitle_format, bookCount);
         if (!mSubtitleVisible) {
             subtitle = null;
         }
-        AppCompatActivity activity = (AppCompatActivity) getActivity();
         activity.getSupportActionBar().setSubtitle(subtitle);
     }
 
@@ -105,7 +106,6 @@ public class BookListFragment extends Fragment {
             mBookRecyclerView.setAdapter(mAdapter);
         } else {
             mAdapter.setBooks(books);
-            mAdapter.notifyDataSetChanged();
         }
         updateSubtitle();
     }
@@ -155,6 +155,7 @@ public class BookListFragment extends Fragment {
 
         public void setBooks(List<Book> books) {
             mBooks = books;
+            notifyDataSetChanged();
         }
 
         @Override
